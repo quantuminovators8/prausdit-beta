@@ -1,12 +1,10 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
 
 /** Whether a DATABASE_URL is configured. Safe to check at module-evaluation time. */
 export const isDatabaseConfigured = !!process.env.DATABASE_URL;
 
 function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  if (!process.env.DATABASE_URL) {
     // Return a Proxy that throws a clear error on any property access attempt.
     // This prevents the app from crashing at import time while still surfacing
     // the issue when a database call is actually attempted.
@@ -22,8 +20,8 @@ function createPrismaClient(): PrismaClient {
       },
     });
   }
-  const adapter = new PrismaNeon({ connectionString });
-  return new PrismaClient({ adapter });
+  // PrismaClient reads DATABASE_URL from the environment automatically
+  return new PrismaClient();
 }
 
 const globalForPrisma = globalThis as unknown as {
