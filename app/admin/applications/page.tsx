@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { isAdminAccessDenied } from "@/lib/auth";
 import { ApplicationsList } from "@/components/admin/applications-list";
 import type { Application } from "@/lib/types";
 import { AlertTriangle } from "lucide-react";
@@ -22,6 +23,8 @@ export default async function ApplicationsPage() {
       </div>
     );
   }
+
+  if (await isAdminAccessDenied()) return null;
 
   let applications: Application[] = [];
   try {

@@ -13,7 +13,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, subject, message } = await req.json();
+    const body = await req.json();
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const subject = typeof body.subject === "string" ? body.subject.trim() : "";
+    const message = typeof body.message === "string" ? body.message.trim() : "";
 
     if (!name || !subject || !message) {
       return NextResponse.json(
@@ -48,8 +52,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Check duplicate submission
-    const emailStr = email && email.trim() !== "" ? email.trim() : null;
+    // Check duplicate submission -- email was already trimmed above
+    const emailStr = email !== "" ? email : null;
 
     if (emailStr) {
       const existing = await prisma.contactSubmission.findFirst({

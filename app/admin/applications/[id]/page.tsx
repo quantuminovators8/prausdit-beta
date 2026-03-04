@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { isAdminAccessDenied } from "@/lib/auth";
 import { AppEditorClient } from "@/components/admin/app-editor-client";
 import type { Application, Documentation } from "@/lib/types";
 import { AlertTriangle } from "lucide-react";
@@ -27,6 +28,8 @@ export default async function AppEditorPage({
       </div>
     );
   }
+
+  if (await isAdminAccessDenied()) return null;
 
   const { id } = await params;
   const numId = parseInt(id);

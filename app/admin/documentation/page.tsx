@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { isAdminAccessDenied } from "@/lib/auth";
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
 import { FileText, ArrowRight, AlertTriangle } from "lucide-react";
@@ -22,6 +23,8 @@ export default async function DocumentationPage() {
       </div>
     );
   }
+
+  if (await isAdminAccessDenied()) return null;
 
   type AppWithCount = Prisma.ApplicationGetPayload<{
     include: { _count: { select: { documentation: true } } };

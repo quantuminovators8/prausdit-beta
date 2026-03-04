@@ -106,3 +106,26 @@ export async function requireRole(roles: string[]): Promise<DbUser | null> {
   }
   return dbUser;
 }
+
+/**
+ * Guard for admin pages (not layout). Returns true if the current user
+ * is NOT an admin/developer, meaning the page should render nothing
+ * (the layout already shows AccessDenied). This prevents Prisma queries
+ * from executing in page components when the user lacks access.
+ */
+export async function isAdminAccessDenied(): Promise<boolean> {
+  if (!isClerkConfigured || !isDatabaseConfigured) return true;
+  try {
+    const { auth } = await import("@clerk/nextjs/server");
+    const { userId } = await auth();
+    if (!userId) return true;
+    const user = await prisma.user.findUnique({
+      where: { clerkId: userId },
+      select: { role: true },
+    });
+    if (!user) return true;
+    return user.role !== "admin" && user.role !== "developer";
+  } catch {
+    return true;
+  }
+}

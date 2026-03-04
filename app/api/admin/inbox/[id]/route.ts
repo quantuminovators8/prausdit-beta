@@ -22,6 +22,10 @@ export async function PATCH(
 
     const body = await req.json();
 
+    if (typeof body.isRead !== "boolean") {
+      return NextResponse.json({ error: "isRead must be a boolean" }, { status: 400 });
+    }
+
     await prisma.contactSubmission.update({
       where: { id: numId },
       data: { isRead: body.isRead },
