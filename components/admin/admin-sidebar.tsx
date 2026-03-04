@@ -11,20 +11,12 @@ import {
   Inbox,
   Users,
   Settings,
-  Menu,
-  X,
 } from "lucide-react";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ThemeToggle } from "@/components/theme-toggle";
 import type { DbUser } from "@/lib/types";
 
 const clerkEnabled = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-/**
- * Lazily load the Clerk UserButton only when keys are available.
- * Uses the same lazy-import pattern as the Navbar for consistency.
- */
 const LazyUserButton = clerkEnabled
   ? lazy(() =>
       import("@clerk/nextjs").then((mod) => ({
@@ -36,7 +28,11 @@ const LazyUserButton = clerkEnabled
 function ClerkUserButtonSafe() {
   if (!LazyUserButton) return null;
   return (
-    <Suspense fallback={<div className="h-8 w-8 rounded-full bg-secondary animate-pulse" />}>
+    <Suspense
+      fallback={
+        <div className="h-8 w-8 rounded-full bg-secondary animate-pulse" />
+      }
+    >
       <LazyUserButton />
     </Suspense>
   );
@@ -51,9 +47,16 @@ const navItems = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-export function AdminSidebar({ user }: { user: DbUser }) {
+export function AdminSidebar({
+  user,
+  mobileOpen,
+  onClose,
+}: {
+  user: DbUser;
+  mobileOpen: boolean;
+  onClose: () => void;
+}) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";
@@ -63,7 +66,7 @@ export function AdminSidebar({ user }: { user: DbUser }) {
   const sidebarContent = (
     <div className="flex h-full flex-col bg-card border-r border-border">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="flex items-center gap-3 border-b border-border px-5 py-4">
         <Link href="/admin" className="flex items-center gap-3">
           <Image
             src="/images/logo.png"
@@ -77,7 +80,6 @@ export function AdminSidebar({ user }: { user: DbUser }) {
             <p className="text-xs text-muted-foreground">Admin Panel</p>
           </div>
         </Link>
-        <ThemeToggle />
       </div>
 
       {/* Navigation */}
@@ -87,7 +89,7 @@ export function AdminSidebar({ user }: { user: DbUser }) {
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setMobileOpen(false)}
+              onClick={onClose}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200",
                 isActive(item.href)
@@ -108,7 +110,7 @@ export function AdminSidebar({ user }: { user: DbUser }) {
       {/* User section */}
       <div className="flex items-center gap-3 border-t border-border px-5 py-4">
         <ClerkUserButtonSafe />
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-foreground">
             {user.name}
           </p>
@@ -122,20 +124,11 @@ export function AdminSidebar({ user }: { user: DbUser }) {
 
   return (
     <>
-      {/* Mobile toggle */}
-      <button
-        onClick={() => setMobileOpen(!mobileOpen)}
-        className="fixed top-4 left-4 z-50 rounded-lg bg-card border border-border p-2 text-foreground shadow-sm md:hidden"
-        aria-label="Toggle sidebar"
-      >
-        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
-
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm md:hidden"
-          onClick={() => setMobileOpen(false)}
+          onClick={onClose}
         />
       )}
 
