@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { isClerkConfigured } from "@/lib/auth";
+import { isClerkConfigured, isAdminAccessDenied } from "@/lib/auth";
 import { AlertTriangle } from "lucide-react";
 
 export const runtime = "nodejs";
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SettingsPage() {
+  if (await isAdminAccessDenied()) return null;
+
   let user: { name: string; email: string; role: string; clerkId: string } | null = null;
 
   if (isClerkConfigured && isDatabaseConfigured) {

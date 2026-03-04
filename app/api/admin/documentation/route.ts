@@ -21,14 +21,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const numAppId = parseInt(String(applicationId));
+    if (isNaN(numAppId)) {
+      return NextResponse.json(
+        { error: "Invalid applicationId" },
+        { status: 400 }
+      );
+    }
+
+    const numParentId = parentId ? parseInt(String(parentId)) : null;
+    if (parentId && (numParentId === null || isNaN(numParentId))) {
+      return NextResponse.json(
+        { error: "Invalid parentId" },
+        { status: 400 }
+      );
+    }
+
     const doc = await prisma.documentation.create({
       data: {
-        applicationId: parseInt(applicationId),
+        applicationId: numAppId,
         title,
         slug,
-        parentId: parentId ? parseInt(parentId) : null,
+        parentId: numParentId,
         content: content || "",
-        sortOrder: sortOrder || 0,
+        sortOrder: typeof sortOrder === "number" ? sortOrder : 0,
       },
     });
 

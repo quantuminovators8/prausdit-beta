@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { isAdminAccessDenied } from "@/lib/auth";
 import { UsersClient } from "@/components/admin/users-client";
 import type { DbUser } from "@/lib/types";
 import { AlertTriangle } from "lucide-react";
@@ -22,6 +23,8 @@ export default async function UsersPage() {
       </div>
     );
   }
+
+  if (await isAdminAccessDenied()) return null;
 
   let users: DbUser[] = [];
   try {

@@ -1,4 +1,5 @@
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { isAdminAccessDenied } from "@/lib/auth";
 import { AppWindow, FileText, Inbox, Users, AlertTriangle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -16,6 +17,8 @@ export default async function AdminDashboard() {
       </div>
     );
   }
+
+  if (await isAdminAccessDenied()) return null;
 
   let appCount = 0, docCount = 0, messageCount = 0, userCount = 0, unreadCount = 0;
   try {

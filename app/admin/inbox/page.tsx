@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { isAdminAccessDenied } from "@/lib/auth";
 import { InboxClient } from "@/components/admin/inbox-client";
 import type { ContactSubmission } from "@/lib/types";
 import { AlertTriangle } from "lucide-react";
@@ -22,6 +23,8 @@ export default async function InboxPage() {
       </div>
     );
   }
+
+  if (await isAdminAccessDenied()) return null;
 
   let submissions: ContactSubmission[] = [];
   try {
